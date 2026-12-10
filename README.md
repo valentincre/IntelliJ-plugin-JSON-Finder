@@ -19,7 +19,7 @@ Working with i18n files, feature flags, or JSON config? This plugin indexes all 
 - **Background indexing** — keys are indexed incrementally as files change; no manual refresh needed
 - **Configurable patterns** — include/exclude glob patterns let you focus the index on the right files for your project structure
 
-Works in IntelliJ IDEA, WebStorm, and any other JetBrains IDE that supports JSON files (2025.1+).
+Works in IntelliJ IDEA, WebStorm, and any other JetBrains IDE that supports JSON files (2026.2+).
 <!-- Plugin description end -->
 
 ## Installation

@@ -8,7 +8,8 @@
 
 ### Changed
 
-- Verified compatibility with IntelliJ IDEA 2026.1, 2026.2 and 2026.3 (builds 261–263)
+- Search Everywhere now uses the native items provider API of the new Search Everywhere popup instead of the deprecated `SearchEverywhereContributor`
+- Minimum supported IDE version is now 2026.2 (build 262); verified compatibility with IntelliJ IDEA 2026.2 and 2026.3
 
 ### Dependency & tooling updates
 
