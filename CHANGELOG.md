@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
 ### Changed
 
 - Verified compatibility with IntelliJ IDEA 2026.1, 2026.2 and 2026.3 (builds 261–263)
@@ -37,6 +39,7 @@
 - Per-project settings UI to configure include/exclude glob patterns, restricting the index to the relevant JSON files in non-standard project structures
 - Compatible with IntelliJ IDEA, WebStorm, and all JetBrains IDEs 2025.1+
 
-[Unreleased]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/0.0.1...1.0.0
 [0.0.1]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/commits/0.0.1
