@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Verified compatibility with IntelliJ IDEA 2026.1, 2026.2 and 2026.3 (builds 261–263)
+
+### Dependency & tooling updates
+
+- Kotlin 2.5.0
+- IntelliJ Platform Gradle Plugin 2.20.1
+- Qodana 2026.3.2
+- Gradle wrapper 9.9.3
+
 ## [1.0.0] - 2026-06-18
 
 ### Dependency & tooling updates
