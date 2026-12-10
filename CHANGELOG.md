@@ -4,12 +4,20 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Search Everywhere now uses the native items provider API of the new Search Everywhere popup instead of the deprecated `SearchEverywhereContributor`
+- Verified compatibility with IntelliJ IDEA 2026.2 and 2026.3 (builds 262–263)
+
+### Removed
+
+- Support for IDE versions older than 2026.2 (build 262); JSON Finder 1.1.0 remains available for IntelliJ IDEA 2025.2 to 2026.1
+
 ## [1.1.0] - 2026-12-10
 
 ### Changed
 
-- Search Everywhere now uses the native items provider API of the new Search Everywhere popup instead of the deprecated `SearchEverywhereContributor`
-- Minimum supported IDE version is now 2026.2 (build 262); verified compatibility with IntelliJ IDEA 2026.2 and 2026.3
+- Verified compatibility with IntelliJ IDEA 2026.1, 2026.2 and 2026.3 (builds 261–263)
 
 ### Dependency & tooling updates
 
