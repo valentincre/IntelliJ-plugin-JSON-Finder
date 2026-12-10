@@ -7,6 +7,11 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.json</depends>
 
+    <dependencies>
+        <!-- Search Everywhere items provider API (search slot) -->
+        <module name="intellij.platform.searchEverywhere"/>
+    </dependencies>
+
     <resource-bundle>messages.JsonFinderBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
@@ -31,9 +36,8 @@
         <!-- search slot (Epic 4) -->
         <searchScopesProvider implementation="com.github.valentincre.intellijpluginjsonfinder.search.JsonKeySearchScopeProvider"/>
         <findInProjectSearchEngine implementation="com.github.valentincre.intellijpluginjsonfinder.search.JsonKeyFindInProjectSearchEngine"/>
-        <searchEverywhereContributor
-            id="JsonKeySearchEverywhereContributor"
-            implementation="com.github.valentincre.intellijpluginjsonfinder.search.JsonKeySearchEverywhereContributorFactory"/>
+        <searchEverywhere.itemsProviderFactory
+            implementation="com.github.valentincre.intellijpluginjsonfinder.search.JsonKeySeItemsProviderFactory"/>
         <!-- settings slot (Epic 6) -->
         <projectConfigurable
             id="com.github.valentincre.intellijpluginjsonfinder.settings.JsonFinderConfigurable"
