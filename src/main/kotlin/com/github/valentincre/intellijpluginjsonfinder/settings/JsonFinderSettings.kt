@@ -39,6 +39,10 @@ class JsonFinderSettings : PersistentStateComponent<JsonFinderSettings.State> {
         var isEnabled: Boolean = true,
         var includePatterns: List<String> = DEFAULT_INCLUDE_PATTERNS,
         var excludePatterns: List<String> = DEFAULT_EXCLUDE_PATTERNS,
+        // Report unresolved keys only for literals used as i18n keys; false restores the 1.x behavior
+        var reportOnlyI18nUsages: Boolean = true,
+        // Project-specific translation functions, in addition to I18nContextDetector.DEFAULT_TRANSLATION_FUNCTIONS
+        var translationFunctions: List<String> = emptyList(),
     )
 
     private var state = State()

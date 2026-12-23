@@ -4,8 +4,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Settings to report unresolved keys anywhere again (1.x behavior) and to declare project-specific translation functions
+
 ### Changed
 
+- Unresolved JSON keys are now only reported for strings used as i18n keys: translation calls (`$t`, `t`, `i18n.t`, `__`, `trans`…), i18n attributes (`i18nKey`, `keypath`, `v-t`, `translate`…), message descriptors (`<FormattedMessage id>`, `formatMessage({ id })`) and translation pipes or filters (`| translate`, `| trans`, `| t`). Config keys, event names or CSS classes that look like `word.word` are no longer flagged. Supports vue-i18n, i18next, next-intl, react-intl, Angular (ngx-translate, Transloco), svelte-i18n, Laravel, Symfony/Twig, Shopify Liquid, Ember, Rails and Flutter. Navigation and hover still work on every dotted string that matches a key
 - Search Everywhere now uses the native items provider API of the new Search Everywhere popup instead of the deprecated `SearchEverywhereContributor`
 - Verified compatibility with IntelliJ IDEA 2026.2 and 2026.3 (builds 262–263)
 - More generated or vendored folders are excluded from indexing by default (`dist`, `coverage`, `vendor`, `.nuxt`, `.output`, `.next`, `.svelte-kit`, `.angular`…), and dependencies the IDE treats as libraries are skipped
@@ -13,6 +18,10 @@
 ### Fixed
 
 - JSON files could be left out of the index, so their keys were reported as unresolved, when several projects were open: the settings of another project were sometimes used to decide whether to index a file. The index is rebuilt once after updating
+
+### Fixed
+
+- The "Replace with" quick-fix keeps the original quote style instead of always inserting double quotes, which broke Vue attributes such as `:label="$t('…')"`
 
 ### Removed
 
