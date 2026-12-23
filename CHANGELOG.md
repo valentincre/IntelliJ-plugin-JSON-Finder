@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
 ### Added
 
 - Settings to report unresolved keys anywhere again (1.x behavior) and to declare project-specific translation functions
@@ -60,7 +62,8 @@
 - Per-project settings UI to configure include/exclude glob patterns, restricting the index to the relevant JSON files in non-standard project structures
 - Compatible with IntelliJ IDEA, WebStorm, and all JetBrains IDEs 2025.1+
 
-[Unreleased]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/1.1.0...2.0.0
 [1.1.0]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/compare/0.0.1...1.0.0
 [0.0.1]: https://github.com/valentincre/IntelliJ-plugin-JSON-Finder/commits/0.0.1
