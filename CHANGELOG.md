@@ -8,6 +8,11 @@
 
 - Search Everywhere now uses the native items provider API of the new Search Everywhere popup instead of the deprecated `SearchEverywhereContributor`
 - Verified compatibility with IntelliJ IDEA 2026.2 and 2026.3 (builds 262–263)
+- More generated or vendored folders are excluded from indexing by default (`dist`, `coverage`, `vendor`, `.nuxt`, `.output`, `.next`, `.svelte-kit`, `.angular`…), and dependencies the IDE treats as libraries are skipped
+
+### Fixed
+
+- JSON files could be left out of the index, so their keys were reported as unresolved, when several projects were open: the settings of another project were sometimes used to decide whether to index a file. The index is rebuilt once after updating
 
 ### Removed
 

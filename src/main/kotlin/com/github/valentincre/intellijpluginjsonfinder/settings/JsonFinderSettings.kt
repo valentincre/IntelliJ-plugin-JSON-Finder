@@ -19,6 +19,19 @@ class JsonFinderSettings : PersistentStateComponent<JsonFinderSettings.State> {
             "**/eslint*",
             "**/prettier*",
             "**/node_modules/**",
+            // Generated or vendored folders, in case the IDE does not already exclude them
+            "**/bower_components/**",
+            "**/vendor/**",
+            "**/dist/**",
+            "**/coverage/**",
+            "**/.nuxt/**",
+            "**/.output/**",
+            "**/.next/**",
+            "**/.svelte-kit/**",
+            "**/.angular/**",
+            "**/.turbo/**",
+            "**/.cache/**",
+            "**/storybook-static/**",
         )
     }
 

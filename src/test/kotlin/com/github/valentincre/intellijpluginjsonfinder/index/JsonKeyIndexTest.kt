@@ -3,6 +3,8 @@ package com.github.valentincre.intellijpluginjsonfinder.index
 import com.github.valentincre.intellijpluginjsonfinder.settings.JsonFinderSettings
 import com.intellij.openapi.components.service
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.LightVirtualFile
+import com.intellij.util.indexing.FileBasedIndex
 import com.intellij.util.indexing.FileContentImpl
 
 /**
@@ -270,5 +272,40 @@ class JsonKeyIndexTest : BasePlatformTestCase() {
         } finally {
             settings.loadState(originalState)
         }
+    }
+
+    // ─── Owning project (2.0.0) ───────────────────────────────────────────────
+
+    fun testFilterUsesSettingsOfTheProjectBeingIndexed() {
+        val settings = project.service<JsonFinderSettings>()
+        val originalState = settings.state
+        try {
+            val file = myFixture.addFileToProject("i18n/en.json", """{"key": "value"}""").virtualFile
+            val indexedFile = FileContentImpl.createByFile(file, project)
+            val filter = JsonKeyIndex().getInputFilter() as FileBasedIndex.ProjectSpecificInputFilter
+            assertTrue("File must be accepted for a project with JSON Finder enabled", filter.acceptInput(indexedFile))
+
+            settings.loadState(originalState.copy(isEnabled = false))
+            assertFalse("File must be rejected for a project with JSON Finder disabled", filter.acceptInput(indexedFile))
+        } finally {
+            settings.loadState(originalState)
+        }
+    }
+
+    fun testFileOutsideProjectContentRejected() {
+        // Not part of any open project: no other project's settings may be used as a fallback
+        val file = LightVirtualFile("en.json", """{"key": "value"}""")
+        val filter = JsonKeyIndex().getInputFilter()
+        assertFalse("A file outside the project content must be rejected", filter.acceptInput(file))
+    }
+
+    fun testGeneratedFoldersExcludedByDefault() {
+        val filter = JsonKeyIndex().getInputFilter()
+        listOf("dist", ".nuxt", ".output", ".next", "coverage", "vendor/acme", "storybook-static").forEach { dir ->
+            val file = myFixture.addFileToProject("$dir/en.json", """{"key": "value"}""").virtualFile
+            assertFalse("$dir/en.json must be rejected by the default exclude patterns", filter.acceptInput(file))
+        }
+        val locale = myFixture.addFileToProject("src/locales/en.json", """{"key": "value"}""").virtualFile
+        assertTrue("src/locales/en.json must be accepted by default", filter.acceptInput(locale))
     }
 }
