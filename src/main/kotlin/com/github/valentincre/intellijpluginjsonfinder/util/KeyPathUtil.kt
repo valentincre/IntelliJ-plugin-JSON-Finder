@@ -12,6 +12,12 @@ object KeyPathUtil {
     // Returns true if [text] (bare, without surrounding quotes) is a valid dotted-path key.
     fun isKeyPathCandidate(text: String): Boolean = DOTTED_PATH_REGEX.matches(text.trim())
 
+    private val KEY_SEGMENT_REGEX = Regex("""^[a-zA-Z_]\w*$""")
+
+    // Returns true if [text] is a single key segment such as "title". Only meaningful when the
+    // literal is passed to a translator bound to a prefix (useTranslations('auth') → auth.title).
+    fun isKeySegment(text: String): Boolean = KEY_SEGMENT_REGEX.matches(text.trim())
+
     // Trims and lowercases a key path for normalized storage/lookup.
     fun normalizeKeyPath(text: String): String = text.trim().lowercase()
 }

@@ -11,6 +11,12 @@ key in the project's indexed JSON files.
   Other dotted strings, such as configuration keys or event names, are not reported.
 </p>
 <p>
+  Keys passed to a translator bound to a prefix in the same file are resolved relative to it, e.g.
+  <code>const t = useTranslations('auth')</code> then <code>t('login.button')</code> → <code>auth.login.button</code>
+  (next-intl, react-i18next <code>keyPrefix</code>, i18next <code>getFixedT</code>, Transloco <code>read</code>).
+  The key as written is accepted too, so a key is only reported when neither exists.
+</p>
+<p>
   Quick-fixes suggest the closest matching key from the index.
 </p>
 <p>

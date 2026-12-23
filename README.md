@@ -13,7 +13,7 @@ Working with i18n files, feature flags, or JSON config? This plugin indexes all 
 
 - **Cmd+Click navigation** — jump from any dotted-path string literal directly to the matching JSON key definition
 - **Hover preview** — see the resolved JSON value inline without leaving your current file
-- **Broken key warnings** — unresolved keys used in translation calls (`$t`, `t`, `i18n.t`…), i18n attributes and pipes are highlighted with fuzzy "did you mean?" suggestions; other dotted strings such as config keys are left alone
+- **Broken key warnings** — unresolved keys used in translation calls (`$t`, `t`, `i18n.t`…), i18n attributes and pipes are highlighted with fuzzy "did you mean?" suggestions; other dotted strings such as config keys are left alone; keys of translators bound to a prefix (`useTranslations('auth')`, `keyPrefix`…) are resolved relative to it
 - **Search Everywhere integration** — find JSON keys by name across the entire project from the Search Everywhere dialog
 - **"JSON Keys" search scope** — filter Find in Files results to JSON key definitions only
 - **Background indexing** — keys are indexed incrementally as files change; no manual refresh needed

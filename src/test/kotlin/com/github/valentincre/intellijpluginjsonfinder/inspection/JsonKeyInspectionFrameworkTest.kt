@@ -1,5 +1,7 @@
 package com.github.valentincre.intellijpluginjsonfinder.inspection
 
+import com.github.valentincre.intellijpluginjsonfinder.documentation.JsonKeyDocumentationTargetProvider
+import com.github.valentincre.intellijpluginjsonfinder.navigation.JsonKeyGotoHandler
 import com.intellij.codeInsight.daemon.impl.HighlightInfo
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
@@ -96,5 +98,105 @@ class JsonKeyInspectionFrameworkTest : BasePlatformTestCase() {
         )
 
         assertEquals(setOf("missing.trans", "missing.formatted.message", "missing.descriptor"), keys)
+    }
+
+    // ─── Translators bound to a prefix ───────────────────────────────────────
+
+    fun testNextIntlNamespacedTranslators() {
+        val keys = reportedKeys(
+            "Pages.tsx",
+            """
+            export function Login() {
+              const t = useTranslations('auth')
+              return <button title={t('login.missing')}>{t('login.button')}</button>
+            }
+
+            export function Dashboard() {
+              const t = useTranslations('dashboard')
+              return <h1 title={t('subtitle')}>{t('title')}</h1>
+            }
+            """.trimIndent(),
+        )
+
+        assertEquals(setOf("auth.login.missing", "dashboard.subtitle"), keys)
+    }
+
+    fun testKeyAsWrittenIsAcceptedWhenThePrefixedKeyDoesNotExist() {
+        val keys = reportedKeys(
+            "Login.tsx",
+            """
+            export function Login() {
+              const t = useTranslations('auth')
+              return <h1>{t('dashboard.title')}</h1>
+            }
+            """.trimIndent(),
+        )
+
+        assertTrue("The key as written exists, so it must not be reported: $keys", keys.isEmpty())
+    }
+
+    fun testReactI18nextKeyPrefix() {
+        val keys = reportedKeys(
+            "Login.tsx",
+            """
+            export function Login() {
+              const { t: tLogin } = useTranslation('common', { keyPrefix: 'auth.login' })
+              return <button title={tLogin('missing')}>{tLogin('button')}</button>
+            }
+            """.trimIndent(),
+        )
+
+        assertEquals(setOf("auth.login.missing"), keys)
+    }
+
+    fun testSingleSegmentStringsWithoutPrefixedTranslatorAreIgnored() {
+        val keys = reportedKeys(
+            "Plain.tsx",
+            """
+            export function Plain() {
+              const { t } = useTranslation()
+              return <div className={'missing'}>{t('missing')}</div>
+            }
+            """.trimIndent(),
+        )
+
+        assertTrue("A single word is only a key when the translator has a prefix: $keys", keys.isEmpty())
+    }
+
+    fun testQuickFixSuggestsKeysRelativeToThePrefix() {
+        myFixture.configureByText(
+            "Login.tsx",
+            """
+            export function Login() {
+              const t = useTranslations('auth')
+              return <button>{t('login.<caret>btn')}</button>
+            }
+            """.trimIndent(),
+        )
+        myFixture.doHighlighting()
+
+        val fixes = myFixture.getAllQuickFixes().map { it.text }
+        assertTrue("Expected a relative suggestion, got: $fixes", fixes.contains("Replace with 'login.button'"))
+        assertFalse("The prefix must not be repeated, got: $fixes", fixes.any { it.contains("auth.login.button") })
+    }
+
+    fun testNavigationAndHoverResolveThePrefixedKey() {
+        myFixture.configureByText(
+            "Dashboard.tsx",
+            """
+            export function Dashboard() {
+              const t = useTranslations('dashboard')
+              return <h1>{t('ti<caret>tle')}</h1>
+            }
+            """.trimIndent(),
+        )
+        val offset = myFixture.caretOffset
+        val element = checkNotNull(myFixture.file.findElementAt(offset))
+
+        val targets = JsonKeyGotoHandler().getGotoDeclarationTargets(element, offset, myFixture.editor)
+        assertEquals("en.json", targets?.singleOrNull()?.containingFile?.name)
+
+        val documentation = JsonKeyDocumentationTargetProvider().documentationTargets(myFixture.file, offset)
+        assertEquals(1, documentation.size)
     }
 }
