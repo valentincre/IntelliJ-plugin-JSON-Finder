@@ -18,9 +18,6 @@
 ### Fixed
 
 - JSON files could be left out of the index, so their keys were reported as unresolved, when several projects were open: the settings of another project were sometimes used to decide whether to index a file. The index is rebuilt once after updating
-
-### Fixed
-
 - The "Replace with" quick-fix keeps the original quote style instead of always inserting double quotes, which broke Vue attributes such as `:label="$t('…')"`
 
 ### Removed
