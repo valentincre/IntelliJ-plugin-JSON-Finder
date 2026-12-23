@@ -1,5 +1,6 @@
 package com.github.valentincre.intellijpluginjsonfinder.navigation
 
+import com.github.valentincre.intellijpluginjsonfinder.context.KeyUsageContext
 import com.github.valentincre.intellijpluginjsonfinder.service.JsonFinderProjectService
 import com.github.valentincre.intellijpluginjsonfinder.settings.JsonFinderSettings
 import com.github.valentincre.intellijpluginjsonfinder.util.KeyPathUtil
@@ -71,13 +72,18 @@ class JsonKeyGotoHandler : GotoDeclarationHandler {
                 rawText.substring(1, rawText.length - 1)
             else -> return null
         }
-        if (!KeyPathUtil.isKeyPathCandidate(stripped)) return null
+        val isKeyPath = KeyPathUtil.isKeyPathCandidate(stripped)
+        if (!isKeyPath && !KeyPathUtil.isKeySegment(stripped)) return null
 
         val project = sourceElement.project
         if (!project.service<JsonFinderSettings>().state.isEnabled) return null
+        // Keys passed to a translator bound to a prefix (useTranslations('auth')) are relative to it;
+        // a single segment such as 'title' is only a key in that case.
+        val translator = KeyUsageContext.translatorFor(sourceElement)
+        if (!isKeyPath && translator?.prefix.isNullOrEmpty()) return null
         // The IDE already holds a read lock when invoking GotoDeclarationHandler —
         // no explicit ReadAction wrapper is needed here.
-        val definitions = project.service<JsonFinderProjectService>().findDefinitions(stripped)
+        val definitions = KeyUsageContext.resolve(project.service<JsonFinderProjectService>(), stripped, translator)
 
         return when (definitions.size) {
             0 -> null

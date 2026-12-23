@@ -7,6 +7,7 @@
 ### Added
 
 - Settings to report unresolved keys anywhere again (1.x behavior) and to declare project-specific translation functions
+- Keys passed to a translator bound to a prefix are resolved relative to it: next-intl `useTranslations('auth')` / `getTranslations('auth')`, react-i18next `useTranslation(ns, { keyPrefix })`, i18next `getFixedT(lng, ns, prefix)` and Transloco `*transloco="let t; read: 'auth'"`. `t('login.button')` then resolves to `auth.login.button` for warnings, quick-fixes, navigation and hover, and single-segment keys such as `t('title')` are checked too
 
 ### Changed
 

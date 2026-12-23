@@ -1,5 +1,6 @@
 package com.github.valentincre.intellijpluginjsonfinder.documentation
 
+import com.github.valentincre.intellijpluginjsonfinder.context.KeyUsageContext
 import com.github.valentincre.intellijpluginjsonfinder.service.JsonFinderProjectService
 import com.github.valentincre.intellijpluginjsonfinder.service.ResolvedKeyDefinition
 import com.github.valentincre.intellijpluginjsonfinder.settings.JsonFinderSettings
@@ -13,7 +14,6 @@ import com.intellij.platform.backend.documentation.DocumentationTarget
 import com.intellij.platform.backend.documentation.DocumentationTargetProvider
 import com.intellij.platform.backend.presentation.TargetPresentation
 import com.intellij.openapi.diagnostic.thisLogger
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 
 // New-API documentation provider for IntelliJ 252+.
@@ -25,35 +25,36 @@ class JsonKeyDocumentationTargetProvider : DocumentationTargetProvider {
     override fun documentationTargets(file: PsiFile, offset: Int): List<DocumentationTarget> {
         val element = file.findElementAt(offset) ?: return emptyList()
         if (!element.project.service<JsonFinderSettings>().state.isEnabled) return emptyList()
-        val stripped = extractKeyPath(element) ?: return emptyList()
+        // The quoted literal is either the leaf at the caret or its parent
+        val literal = sequenceOf(element, element.parent).filterNotNull()
+            .firstOrNull { stripQuotes(it.text) != null } ?: return emptyList()
+        val key = stripQuotes(literal.text) ?: return emptyList()
+        val isKeyPath = KeyPathUtil.isKeyPathCandidate(key)
+        if (!isKeyPath && !KeyPathUtil.isKeySegment(key)) return emptyList()
         val definitions = try {
-            element.project.service<JsonFinderProjectService>().findDefinitions(stripped)
+            // Keys passed to a translator bound to a prefix (useTranslations('auth')) are relative to it
+            val translator = KeyUsageContext.translatorFor(literal)
+            if (!isKeyPath && translator?.prefix.isNullOrEmpty()) return emptyList()
+            KeyUsageContext.resolve(element.project.service<JsonFinderProjectService>(), key, translator)
         } catch (e: ProcessCanceledException) {
             throw e
         } catch (_: IndexNotReadyException) {
             return emptyList()
         } catch (e: Exception) {
-            thisLogger().warn("[JsonKeyDoc] Unexpected error resolving documentation for '$stripped'", e)
+            thisLogger().warn("[JsonKeyDoc] Unexpected error resolving documentation for '$key'", e)
             return emptyList()
         }
         if (definitions.isEmpty()) return emptyList()
-        return listOf(JsonKeyDocumentationTarget(stripped, definitions))
+        return listOf(JsonKeyDocumentationTarget(key, definitions))
     }
 
-    private fun extractKeyPath(element: PsiElement): String? {
-        val text = element.text ?: return null
-        return stripQuotes(text)
-            ?: element.parent?.text?.let { stripQuotes(it) }
-    }
-
-    private fun stripQuotes(raw: String): String? {
-        if (raw.length < 2) return null
-        val inner = when {
+    private fun stripQuotes(raw: String?): String? {
+        if (raw == null || raw.length < 2) return null
+        return when {
             raw.startsWith('"') && raw.endsWith('"') -> raw.substring(1, raw.length - 1)
             raw.startsWith('\'') && raw.endsWith('\'') -> raw.substring(1, raw.length - 1)
-            else -> return null
+            else -> null
         }
-        return if (KeyPathUtil.isKeyPathCandidate(inner)) inner else null
     }
 }
 
