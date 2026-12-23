@@ -2,6 +2,7 @@ package com.github.valentincre.intellijpluginjsonfinder.index
 
 import com.github.valentincre.intellijpluginjsonfinder.settings.JsonFinderSettings
 import com.intellij.openapi.components.service
+import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.roots.ProjectRootManager
@@ -11,6 +12,7 @@ import com.intellij.util.indexing.FileBasedIndex
 import com.intellij.util.indexing.FileBasedIndexExtension
 import com.intellij.util.indexing.FileContent
 import com.intellij.util.indexing.ID
+import com.intellij.util.indexing.IndexedFile
 import com.intellij.util.io.DataExternalizer
 import com.intellij.util.io.EnumeratorStringDescriptor
 import com.intellij.util.io.IOUtil
@@ -29,11 +31,13 @@ import java.io.DataOutput
  *
  * Include/exclude patterns are read from JsonFinderSettings at filter time so that changes
  * in Settings take effect after the next requestRebuild() call without an IDE restart (AC 1, 4, 5).
+ * The settings come from the project the platform is indexing the file for, and only files in that
+ * project's content are accepted (libraries such as node_modules and excluded folders are skipped).
  */
 class JsonKeyIndex : FileBasedIndexExtension<String, List<JsonKeyEntry>>() {
 
     companion object {
-        private const val INDEX_VERSION = 2  // bumped from 1: now reads settings glob patterns
+        private const val INDEX_VERSION = 3  // 2: reads settings glob patterns; 3: filters with the project being indexed
     }
 
     override fun getName(): ID<String, List<JsonKeyEntry>> = KEY
@@ -48,18 +52,33 @@ class JsonKeyIndex : FileBasedIndexExtension<String, List<JsonKeyEntry>>() {
 
     override fun getValueExternalizer(): DataExternalizer<List<JsonKeyEntry>> = JsonKeyEntryListExternalizer
 
-    override fun getInputFilter(): FileBasedIndex.InputFilter = FileBasedIndex.InputFilter { file ->
-        if (file.extension?.lowercase() != "json") return@InputFilter false
-        val openProjects = ProjectManager.getInstance().openProjects.filter { !it.isDisposed }
-        // Prefer the project whose content root contains this file; fall back to the first open project.
-        val project = openProjects.firstOrNull { ProjectFileIndex.getInstance(it).isInContent(file) }
-            ?: openProjects.firstOrNull()
-            ?: return@InputFilter false
+    override fun getInputFilter(): FileBasedIndex.InputFilter = object : FileBasedIndex.ProjectSpecificInputFilter {
+        // The platform passes the project being indexed: its settings decide, no guessing needed
+        override fun acceptInput(file: IndexedFile): Boolean =
+            accepts(file.file, file.project ?: guessOwningProject(file.file))
+
+        override fun acceptInput(file: VirtualFile): Boolean = accepts(file, guessOwningProject(file))
+    }
+
+    // Fallback for callers without a project: the open project whose content contains the file.
+    // Never falls back to an unrelated project, whose settings (e.g. plugin disabled) would wrongly apply.
+    private fun guessOwningProject(file: VirtualFile): Project? =
+        ProjectManager.getInstance().openProjects
+            .filter { !it.isDisposed }
+            .firstOrNull { ProjectFileIndex.getInstance(it).isInContent(file) }
+
+    private fun accepts(file: VirtualFile, project: Project?): Boolean {
+        if (file.extension?.lowercase() != "json") return false
+        if (project == null || project.isDisposed) return false
+        // Only the project's own files: dependencies the IDE registers as libraries (node_modules,
+        // vendor, Pods…) are skipped, and excluded folders (build outputs…) are never indexed.
+        if (!ProjectFileIndex.getInstance(project).isInContent(file)) return false
         val settings = project.service<JsonFinderSettings>().state
-        if (!settings.isEnabled) return@InputFilter false
+        if (!settings.isEnabled) return false
         val basePath = project.basePath
             ?: ProjectRootManager.getInstance(project).contentRoots.firstOrNull()?.path
-        matchesInclude(file, settings.includePatterns, basePath) && !matchesExclude(file, settings.excludePatterns, basePath)
+        return matchesInclude(file, settings.includePatterns, basePath) &&
+            !matchesExclude(file, settings.excludePatterns, basePath)
     }
 
     private fun matchesInclude(file: VirtualFile, patterns: List<String>, basePath: String?): Boolean {
