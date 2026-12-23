@@ -49,7 +49,7 @@ class JsonFinderConfigurable(private val project: Project) : Configurable {
             .addComponent(
                 JBLabel(
                     "<html>Dotted strings such as <code>'auth.login'</code> are checked inside translation calls " +
-                        "(<code>\$t('…')</code>, <code>i18n.t('…')</code>…), i18n attributes " +
+                        $$"(<code>$t('…')</code>, <code>i18n.t('…')</code>…), i18n attributes " +
                         "(<code>i18nKey</code>, <code>keypath</code>, <code>v-t</code>…) and pipes " +
                         "(<code>| translate</code>). Navigation and hover work everywhere.</html>",
                     UIUtil.ComponentStyle.SMALL,

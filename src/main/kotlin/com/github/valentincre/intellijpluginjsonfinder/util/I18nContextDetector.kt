@@ -25,10 +25,10 @@ object I18nContextDetector {
 
     // Translation functions that can be called with or without a receiver (t(…), this.$t(…), i18n.global.t(…)).
     val DEFAULT_TRANSLATION_FUNCTIONS: List<String> = listOf(
-        "t", "\$t", "tc", "\$tc", "te", "\$te", "tm", "\$tm",
-        "translate", "\$translate", "marker",
+        "t", $$"$t", "tc", $$"$tc", "te", $$"$te", "tm", $$"$tm",
+        "translate", $$"$translate", "marker",
         "__", "trans", "trans_choice", "transChoice",
-        "\$_", "\$format",
+        $$"$_", $$"$format",
         "tr", "plural",
     )
 
@@ -55,7 +55,7 @@ object I18nContextDetector {
 
     private val ATTRIBUTE_PATTERNS = listOf(
         // translate="key", [translate]="'key'", transloco="key", v-t="'key'", i18nKey="key", keypath="key", :keypath="'key'"
-        Regex("""(?<![\w$-])(?:\[|:|v-bind:)?(?:translate|transloco|v-t|i18nKey|i18n-key|keypath)\]?\s*=\s*(?:["'{]\s*)?$"""),
+        Regex("""(?<![\w$-])(?:\[|:|v-bind:)?(?:translate|transloco|v-t|i18nKey|i18n-key|keypath)]?\s*=\s*(?:["'{]\s*)?$"""),
         // <FormattedMessage id="key">, <Trans id="key"> (Lingui), <Trans i18nKey="key">
         Regex("""<(?:FormattedMessage|FormattedHTMLMessage|Trans|Translate)\b[^<>]*?\s(?:id|i18nKey)\s*=\s*(?:["'{]\s*)?$"""),
         // { i18nKey: 'key' } options (react-i18next)
@@ -107,8 +107,10 @@ object I18nContextDetector {
 
     // Matches `<receiver chain>name(` right before the literal, so the literal is the call's first argument.
     private fun buildCallPattern(names: List<String>): Regex {
-        val alternatives = names.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
-        return Regex("""(?<![\w$])$MEMBER_CHAIN(?:$alternatives)\s*\(\s*$""")
+        // Non-capturing group around the alternatives, so `\s*\(` applies to every name
+        val alternatives = names.sortedByDescending { it.length }
+            .joinToString("|", prefix = "(?:", postfix = ")") { Regex.escape(it) }
+        return Regex("""(?<![\w$])$MEMBER_CHAIN$alternatives\s*\(\s*$""")
     }
 
     private fun customCallPattern(extraFunctions: List<String>): Regex? {
