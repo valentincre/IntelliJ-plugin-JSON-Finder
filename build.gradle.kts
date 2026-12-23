@@ -48,6 +48,9 @@ dependencies {
         bundledModules(providers.gradleProperty("platformBundledModules").map { it.split(',') })
 
         testFramework(TestFrameworkType.Platform)
+
+        // Test-only: real JS/TS and Vue PSI to check i18n detection in Vue templates and scripts
+        testBundledPlugins("JavaScript", "org.jetbrains.plugins.vue")
     }
 }
 

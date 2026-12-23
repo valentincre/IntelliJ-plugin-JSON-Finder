@@ -31,10 +31,12 @@ class JsonKeyNotFoundFix(
     ) {
         val docManager = PsiDocumentManager.getInstance(project)
         val document = docManager.getDocument(file) ?: return
+        // Keep the original quote style: a double quote inside `:label="$t('key')"` would break the attribute
+        val quote = startElement.text.firstOrNull()?.takeIf { it == '\'' || it == '"' } ?: '"'
         document.replaceString(
             startElement.textRange.startOffset,
             startElement.textRange.endOffset,
-            "\"$suggestion\"",
+            "$quote$suggestion$quote",
         )
         docManager.commitDocument(document)
     }

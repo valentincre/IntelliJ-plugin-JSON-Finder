@@ -1,13 +1,22 @@
 <html lang="en">
 <body>
-Reports dotted-path string literals (e.g. <code>auth.login.button</code>) that do not match any
+Reports dotted-path string literals (e.g. <code>auth.login.button</code>) used as i18n keys that do not match any
 key in the project's indexed JSON files.
+<p>
+  A string is treated as an i18n key when it is passed to a translation function
+  (<code>$t('…')</code>, <code>t('…')</code>, <code>i18n.t('…')</code>, <code>__('…')</code>, <code>trans('…')</code>…),
+  used in an i18n attribute (<code>i18nKey</code>, <code>keypath</code>, <code>v-t</code>, <code>translate</code>…)
+  or message descriptor (<code>&lt;FormattedMessage id&gt;</code>, <code>formatMessage({ id })</code>),
+  or piped into a translation filter (<code>| translate</code>, <code>| trans</code>, <code>| t</code>).
+  Other dotted strings, such as configuration keys or event names, are not reported.
+</p>
 <p>
   Quick-fixes suggest the closest matching key from the index.
 </p>
 <p>
+  Additional translation functions, or reporting every dotted string as in JSON Finder 1.x, can be configured in
+  <b>Settings → Tools → JSON Finder</b>, where the plugin can also be disabled entirely.
   The severity can be changed in <b>Settings → Editor → Inspections → JSON Finder</b>.
-  The inspection can be disabled entirely in <b>Settings → Tools → JSON Finder</b>.
 </p>
 </body>
 </html>
